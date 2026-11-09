@@ -1,0 +1,30 @@
+//POST http://localhost:3000/todos/test-without-database
+//Content-Type: application/json
+//
+//{
+//    "name": "test4",
+//    "description": "test3 description"
+//}
+
+//PATCH http://localhost:3000/todos/1
+//Content-Type: application/json
+//
+//{
+//    "name": "new todo",
+//    "description": "new description",
+//    "status": "IN_PROGRESS"
+//}
+
+//DELETE http://localhost:3000/todos/1
+
+//DELETE http://localhost:3000/todos/2/soft
+
+//PATCH http://localhost:3000/todos/2/restore
+
+//GET http://localhost:3000/todos/stats/status
+
+//GET http://localhost:3000/todos
+
+//GET http://localhost:3000/todos/2
+
+GET http://localhost:3000/todos?status=TODO&search=task&page=1&limit=5
