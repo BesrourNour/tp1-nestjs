@@ -1,89 +1,191 @@
-# Middleware d'authentification — TP2 (partie Todo)
+# TP2 – Gestionnaire de CV : Partie Base de Données (CRUD)
 
-## Objectif
+## 1. Objectif
 
-Protéger les routes de persistance du contrôleur `TodoController` à l'aide d'un JWT transmis dans l'en-tête HTTP `auth-user`. Le middleware vérifie le token, récupère `userId` et le rend disponible dans la requête pour que le contrôleur et le service puissent identifier le propriétaire du Todo.
+L'objectif de cette partie est de réaliser un petit gestionnaire de CV avec NestJS et TypeORM.
 
-## Fichiers concernés
+Le travail consiste à :
+- Créer les modules, contrôleurs et services nécessaires.
+- Définir les entités et leurs relations.
+- Connecter l'application à une base de données MySQL.
+- Implémenter les opérations CRUD (Create, Read, Update, Delete).
+- Factoriser le code afin d'éviter les répétitions.
 
-- `src/common/middlewares/auth.middleware.ts` : lecture et vérification du JWT, validation de `userId`, injection dans `request`.
-- `src/todo/todo.module.ts` : enregistrement du middleware sur `TodoController`.
-- `src/todo/todo.controller.ts` : récupération de `req.userId` et transmission au service pour les opérations qui nécessitent le contrôle du propriétaire.
-- `src/todo/todo.service.ts` : association du Todo au `userId` lors de la création et vérification du propriétaire avant modification ou suppression.
-- `src/todo/entities/todo.entity.ts` : champ `userId` qui identifie le propriétaire du Todo.
+## 2. Technologies utilisées
 
-## Fonctionnement du middleware
+- NestJS : framework backend.
+- TypeORM : ORM pour gérer les entités et les relations.
+- MySQL : système de gestion de base de données.
+- class-validator : validation des données envoyées.
+- bcrypt : hachage des mots de passe.
+- Postman : test des API REST.
 
-1. Le client envoie le JWT dans le header `auth-user`.
-2. `AuthMiddleware` vérifie que le header existe et contient une seule valeur.
-3. `verify()` de `jsonwebtoken` vérifie la signature et la validité du JWT avec `JWT_SECRET`.
-4. Le middleware vérifie que le payload contient un `userId` valide, entier et strictement positif.
-5. Le `userId` est ajouté à la requête (`req.userId`), puis `next()` autorise la poursuite du traitement.
-6. Si le header est absent, si le JWT est invalide ou si `userId` est absent/invalide, le middleware renvoie une réponse HTTP `401` avec un message JSON.
+## 3. Modélisation des entités
 
-La clé utilisée est `process.env.JWT_SECRET`. Le code possède aussi une valeur de secours de développement (`tp2-nestjs-secret-dev`) ; en dehors des tests locaux, il faut définir `JWT_SECRET` dans l'environnement et utiliser la même clé pour signer les tokens.
+Le gestionnaire contient trois entités principales :
 
-## Enregistrement et routes concernées
+### User
 
-Dans `TodoModule`, `AuthMiddleware` est appliqué à `TodoController`.
+Représente un utilisateur de l'application.
 
-La route `POST /todos/test-without-database` est explicitement exclue du middleware, car elle simule une création sans persistance. Les autres routes du contrôleur sont soumises à la vérification du token.
+Attributs :
+- id
+- username
+- email
+- password
 
-## Utilisation de `userId` pour protéger les Todos
+### Cv
 
-Le contrôleur doit récupérer l'identifiant injecté avec `@Req()` puis le transmettre au service :
+Représente le CV d'un utilisateur.
 
-- `POST /todos` : transmettre `userId` à `addTodo()` afin d'enregistrer le créateur dans `TodoEntity.userId`.
-- `PATCH /todos/:id` : transmettre `userId` à `updateTodo()`.
-- `DELETE /todos/:id` : transmettre `userId` à `deleteTodo()`.
-- `DELETE /todos/:id/soft` : transmettre `userId` à `softDeleteTodo()`.
-- `PATCH /todos/:id/restore` : transmettre `userId` à `restoreTodo()`.
+Attributs :
+- id
+- name
+- firstname
+- age
+- cin
+- job
+- path
 
-Dans le service, la vérification se fait en deux temps :
+### Skill
 
-1. rechercher le Todo par son identifiant ; s'il n'existe pas, renvoyer `404 Not Found` ;
-2. comparer `todo.userId` avec le `userId` issu du token ; s'ils sont différents, renvoyer `403 Forbidden`.
+Représente une compétence.
 
-La suppression temporaire utilise `softDelete()`. La restauration recherche aussi les éléments supprimés avec `withDeleted: true`, puis vérifie le propriétaire avant `restore()`.
+Attributs :
+- id
+- designation
 
-## Préparer les tests
+## 4. Relations entre les entités
 
-Démarrer l'application, puis générer deux JWT de test contenant chacun un `userId` différent. Exemple avec la clé de développement utilisée par défaut dans le middleware :
+Deux relations sont définies :
 
-```bash
-node -e "const jwt=require('jsonwebtoken'); console.log(jwt.sign({userId:1}, 'tp2-nestjs-secret-dev', {expiresIn:'1h'}))"
-node -e "const jwt=require('jsonwebtoken'); console.log(jwt.sign({userId:2}, 'tp2-nestjs-secret-dev', {expiresIn:'1h'}))"
-```
+### User – Cv : OneToMany / ManyToOne
 
-Si `JWT_SECRET` est défini dans l'environnement, signer les deux tokens avec cette valeur à la place de la clé de secours.
+- Un utilisateur peut posséder plusieurs CV.
+- Un CV appartient à un seul utilisateur.
 
-Dans Postman, ajouter le header suivant aux requêtes protégées :
+### Cv – Skill : ManyToMany
 
-| Key | Value |
-|---|---|
-| `auth-user` | Le JWT de l'utilisateur testé |
-| `Content-Type` | `application/json` (pour les requêtes avec un body JSON) |
+- Un CV peut contenir plusieurs compétences.
+- Une compétence peut être associée à plusieurs CV.
 
-## Scénarios de test Postman
+Ces relations sont définies avec les décorateurs TypeORM :
+`@OneToMany`, `@ManyToOne`, `@ManyToMany` et `@JoinTable`.
 
-| N° | Requête / scénario | Résultat attendu |
-|---:|---|---|
-| 1 | `POST /todos` avec le token User 1 et un body contenant `name` et `description` | `201 Created` ; le Todo est associé à `userId = 1` |
-| 2 | `PATCH /todos/:id` avec le token User 1 sur son Todo | `200 OK` ; le Todo est modifié |
-| 3 | `PATCH /todos/:id` avec le token User 2 sur le Todo de User 1 | `403 Forbidden` ; aucune modification |
-| 4 | `DELETE /todos/:id` avec le token User 2 sur le Todo de User 1 | `403 Forbidden` ; le Todo n'est pas supprimé |
-| 5 | `DELETE /todos/:id` avec le token du propriétaire | `204 No Content` |
-| 6 | `DELETE /todos/:id/soft` avec le token du propriétaire | `204 No Content` ; `deletedAt` est renseigné en base |
-| 7 | `DELETE /todos/:id/soft` avec le token d'un autre utilisateur | `403 Forbidden` |
-| 8 | `PATCH /todos/:id/restore` avec le token du propriétaire, après soft delete | `200 OK` ; `deletedAt` redevient `NULL` |
-| 9 | `PATCH /todos/:id/restore` avec le token d'un autre utilisateur | `403 Forbidden` |
-| 10 | Requête protégée sans header `auth-user` | `401 Unauthorized` |
-| 11 | Requête protégée avec un JWT invalide ou sans `userId` | `401 Unauthorized` |
-| 12 | Requête avec un identifiant de Todo inexistant | `404 Not Found` |
+## 5. Configuration de la base de données
 
-Pour vérifier le soft delete dans la base, consulter la ligne correspondante : `deletedAt` doit contenir une date après la suppression temporaire, puis être `NULL` après restauration.
+La connexion à MySQL est configurée avec TypeORM.
 
+Base de données utilisée : `tp1_nestjs`
 
+Les entités `User`, `Cv` et `Skill` sont enregistrées dans la configuration TypeORM.
 
+L'option `synchronize: true` permet de synchroniser automatiquement les tables avec les entités pendant le développement.
 
+## 6. Organisation des modules
 
+Trois modules NestJS sont créés :
+
+- **UserModule** : gestion des utilisateurs.
+- **CvModule** : gestion des CV.
+- **SkillModule** : gestion des compétences.
+
+Chaque module contient :
+- Une entité.
+- Un DTO de création.
+- Un DTO de modification.
+- Un service.
+- Un contrôleur.
+
+## 7. Opérations CRUD
+
+Les opérations CRUD sont implémentées dans les services et exposées à travers les contrôleurs.
+
+### User
+
+| Méthode HTTP | Route | Opération |
+|---|---|---|
+| POST | `/user` | Créer un utilisateur |
+| GET | `/user` | Récupérer tous les utilisateurs |
+| GET | `/user/:id` | Récupérer un utilisateur |
+| PATCH | `/user/:id` | Modifier un utilisateur |
+| DELETE | `/user/:id` | Supprimer un utilisateur |
+
+### Skill
+
+| Méthode HTTP | Route | Opération |
+|---|---|---|
+| POST | `/skill` | Créer une compétence |
+| GET | `/skill` | Récupérer toutes les compétences |
+| GET | `/skill/:id` | Récupérer une compétence |
+| PATCH | `/skill/:id` | Modifier une compétence |
+| DELETE | `/skill/:id` | Supprimer une compétence |
+
+### Cv
+
+| Méthode HTTP | Route | Opération |
+|---|---|---|
+| POST | `/cv` | Créer un CV |
+| GET | `/cv` | Récupérer tous les CV |
+| GET | `/cv/:id` | Récupérer un CV |
+| PATCH | `/cv/:id` | Modifier un CV |
+| DELETE | `/cv/:id` | Supprimer un CV |
+
+## 8. Validation des données
+
+Les DTO sont utilisés pour définir les données acceptées par les API.
+
+Les décorateurs de `class-validator` permettent notamment de vérifier :
+- Les chaînes de caractères.
+- Les adresses e-mail.
+- Les champs obligatoires.
+- Les nombres entiers.
+- Les identifiants des relations.
+
+Un `ValidationPipe` global est configuré dans `main.ts` avec :
+- `whitelist: true` pour supprimer les propriétés non déclarées et non validées dans les DTO.
+- `transform: true` pour transformer les données lorsque cela est nécessaire.
+
+## 9. Sécurisation des mots de passe
+
+Les mots de passe des utilisateurs sont hachés avec **bcrypt** avant leur enregistrement dans MySQL.
+
+Le hachage est réalisé avec `bcrypt.hash()` et un coût de calcul de 10.
+
+La vérification d'un mot de passe peut être réalisée avec `bcrypt.compare()`.
+
+Les mots de passe ne doivent pas être exposés dans les réponses de l'API.
+
+## 10. Factorisation du code
+
+Afin d'éviter les répétitions, certaines opérations sont réutilisées dans les services.
+
+Par exemple, la méthode `findOne()` :
+- Recherche une entité à partir de son identifiant.
+- Vérifie si elle existe.
+- Déclenche une `NotFoundException` si elle n'existe pas.
+
+Cette méthode est ensuite réutilisée dans `update()` et `remove()`.
+
+Les DTO de modification utilisent également `PartialType` pour reprendre les propriétés et validations du DTO de création en les rendant facultatives.
+
+## 11. Tests avec Postman
+
+Les API des trois ressources sont testées avec Postman.
+
+Les tests comprennent :
+- La création d'un utilisateur, d'une compétence et d'un CV.
+- La récupération de toutes les ressources.
+- La récupération d'une ressource par son identifiant.
+- La modification d'une ressource.
+- La suppression d'une ressource.
+- La vérification des relations entre les utilisateurs, les CV et les compétences.
+- La vérification du hachage des mots de passe dans MySQL.
+
+Pour créer un CV, il faut fournir l'identifiant d'un utilisateur existant et, si nécessaire, les identifiants des compétences à associer.
+
+## 12. Conclusion
+
+Cette partie permet de mettre en pratique la création d'une API REST avec NestJS et TypeORM, la modélisation des entités, la gestion des relations entre les tables MySQL et l'implémentation des opérations CRUD.
+
+Elle permet également d'utiliser les DTO, la validation des données, le hachage des mots de passe et la factorisation du code.

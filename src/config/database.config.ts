@@ -1,5 +1,9 @@
 import { TypeOrmModuleOptions } from '@nestjs/typeorm';
 import { TodoEntity } from '../todo/entities/todo.entity';
+import { User } from '../user/entities/user.entity';
+import { Cv } from '../cv/entities/cv.entity';
+import { Skill } from '../skill/entities/skill.entity';
+
 
 export const databaseConfig: TypeOrmModuleOptions = {
   type: 'mysql',
@@ -8,6 +12,6 @@ export const databaseConfig: TypeOrmModuleOptions = {
   username: 'root',
   password: '',
   database: 'tp1_nestjs',
-  entities: [TodoEntity],
+  entities: [TodoEntity, User, Cv, Skill],
   synchronize: true, // Synchronize automatically the database schema with the entities (use with caution in production)
 };
