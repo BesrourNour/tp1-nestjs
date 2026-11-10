@@ -1,191 +1,169 @@
-# TP2 – Gestionnaire de CV : Partie Base de Données (CRUD)
+# TP2 – Gestionnaire de CV : Seed de la Base de Données
 
 ## 1. Objectif
 
-L'objectif de cette partie est de réaliser un petit gestionnaire de CV avec NestJS et TypeORM.
+L'objectif de cette partie est d'automatiser le remplissage de la base de données MySQL avec des données de test à l'aide de seeders développés avec NestJS.
 
 Le travail consiste à :
-- Créer les modules, contrôleurs et services nécessaires.
-- Définir les entités et leurs relations.
-- Connecter l'application à une base de données MySQL.
-- Implémenter les opérations CRUD (Create, Read, Update, Delete).
-- Factoriser le code afin d'éviter les répétitions.
+- Générer automatiquement des utilisateurs, des compétences et des CV.
+- Utiliser des données fictives pour alimenter la base de données.
+- Respecter les relations entre les différentes entités.
+- Simplifier la préparation de la base de données pour les tests.
 
 ## 2. Technologies utilisées
 
-- NestJS : framework backend.
-- TypeORM : ORM pour gérer les entités et les relations.
-- MySQL : système de gestion de base de données.
-- class-validator : validation des données envoyées.
-- bcrypt : hachage des mots de passe.
-- Postman : test des API REST.
+- **NestJS** : framework backend.
+- **TypeORM** : gestion des entités et des relations avec MySQL.
+- **MySQL** : système de gestion de la base de données.
+- **@ngneat/falso** : bibliothèque de génération de données fictives.
+- **ts-node** : exécution directe des fichiers TypeScript.
 
-## 3. Modélisation des entités
+## 3. Bibliothèque de génération de données fictives
 
-Le gestionnaire contient trois entités principales :
+La bibliothèque `@ngneat/falso` permet de générer automatiquement des données aléatoires et réalistes, sans avoir à les saisir manuellement.
 
-### User
+### Installation
 
-Représente un utilisateur de l'application.
+```bash
+npm install @ngneat/falso
+```
 
-Attributs :
-- id
-- username
-- email
-- password
+### Fonctions utilisées
 
-### Cv
+| Fonction | Utilisation |
+|---|---|
+| `randFullName()` | Générer un nom complet pour les utilisateurs. |
+| `randFirstName()` | Générer un prénom pour les CV. |
+| `randLastName()` | Générer un nom pour les CV. |
+| `randJobTitle()` | Générer un intitulé de poste. |
+| `randNumber()` | Générer un âge, un CIN ou un index aléatoire. |
 
-Représente le CV d'un utilisateur.
+Ces fonctions sont principalement utilisées dans les seeders des utilisateurs et des CV. Les compétences sont définies à partir d'une liste prédéfinie.
 
-Attributs :
-- id
-- name
-- firstname
-- age
-- cin
-- job
-- path
+## 4. Organisation des seeders
 
-### Skill
+Les seeders sont regroupés dans le dossier `src/commands/` :
 
-Représente une compétence.
+```text
+src/
+└── commands/
+    ├── user.seeder.ts
+    ├── skill.seeder.ts
+    └── cv.seeder.ts
+```
 
-Attributs :
-- id
-- designation
+Chaque fichier est responsable de la génération et de l'insertion d'une ressource spécifique.
 
-## 4. Relations entre les entités
+## 5. Seeder des utilisateurs
 
-Deux relations sont définies :
+Le fichier `user.seeder.ts` permet de générer **10 utilisateurs**.
 
-### User – Cv : OneToMany / ManyToOne
+Les données générées comprennent :
+- Un nom d'utilisateur fictif.
+- Une adresse e-mail avec un identifiant spécifique au seeder.
+- Un mot de passe de test.
 
-- Un utilisateur peut posséder plusieurs CV.
-- Un CV appartient à un seul utilisateur.
+Les utilisateurs sont créés à l'aide de `UserService`.
 
-### Cv – Skill : ManyToMany
+## 6. Seeder des compétences
 
-- Un CV peut contenir plusieurs compétences.
-- Une compétence peut être associée à plusieurs CV.
+Le fichier `skill.seeder.ts` permet d'insérer **15 compétences prédéfinies**, notamment :
 
-Ces relations sont définies avec les décorateurs TypeORM :
-`@OneToMany`, `@ManyToOne`, `@ManyToMany` et `@JoinTable`.
+- JavaScript
+- TypeScript
+- Node.js
+- NestJS
+- Angular
+- React
+- Python
+- Java
+- SQL
+- MySQL
+- MongoDB
+- Docker
+- Git
+- Linux
+- C++
 
-## 5. Configuration de la base de données
+Les compétences sont créées à l'aide de `SkillService`.
 
-La connexion à MySQL est configurée avec TypeORM.
+## 7. Seeder des CV
 
-Base de données utilisée : `tp1_nestjs`
+Le fichier `cv.seeder.ts` permet de générer **20 CV** avec des données fictives.
 
-Les entités `User`, `Cv` et `Skill` sont enregistrées dans la configuration TypeORM.
+Les informations générées comprennent :
+- Nom et prénom.
+- Âge.
+- CIN.
+- Poste occupé ou recherché.
+- Chemin du fichier PDF.
+- Utilisateur associé.
+- Compétences associées.
 
-L'option `synchronize: true` permet de synchroniser automatiquement les tables avec les entités pendant le développement.
+La génération utilise `@ngneat/falso` pour produire des données aléatoires.
 
-## 6. Organisation des modules
+Chaque CV est associé à un utilisateur existant et à un ensemble de compétences sélectionnées aléatoirement.
 
-Trois modules NestJS sont créés :
+Les relations sont établies à l'aide de `CvService`.
 
-- **UserModule** : gestion des utilisateurs.
-- **CvModule** : gestion des CV.
-- **SkillModule** : gestion des compétences.
+## 8. Exécution des seeders
 
-Chaque module contient :
-- Une entité.
-- Un DTO de création.
-- Un DTO de modification.
-- Un service.
-- Un contrôleur.
+### Prérequis
 
-## 7. Opérations CRUD
+Avant de lancer les seeders, il faut :
+- Installer les dépendances du projet.
+- Démarrer le serveur MySQL.
+- Vérifier la configuration de connexion à la base de données.
+- S'assurer que la base `tp1_nestjs` est disponible.
 
-Les opérations CRUD sont implémentées dans les services et exposées à travers les contrôleurs.
+### Installation des dépendances
 
-### User
+```bash
+npm install
+```
 
-| Méthode HTTP | Route | Opération |
-|---|---|---|
-| POST | `/user` | Créer un utilisateur |
-| GET | `/user` | Récupérer tous les utilisateurs |
-| GET | `/user/:id` | Récupérer un utilisateur |
-| PATCH | `/user/:id` | Modifier un utilisateur |
-| DELETE | `/user/:id` | Supprimer un utilisateur |
+### Génération des données
 
-### Skill
+Une seule commande permet d'exécuter les trois seeders :
 
-| Méthode HTTP | Route | Opération |
-|---|---|---|
-| POST | `/skill` | Créer une compétence |
-| GET | `/skill` | Récupérer toutes les compétences |
-| GET | `/skill/:id` | Récupérer une compétence |
-| PATCH | `/skill/:id` | Modifier une compétence |
-| DELETE | `/skill/:id` | Supprimer une compétence |
+```bash
+npm run seed:cvs
+```
 
-### Cv
+L'exécution suit cet ordre :
 
-| Méthode HTTP | Route | Opération |
-|---|---|---|
-| POST | `/cv` | Créer un CV |
-| GET | `/cv` | Récupérer tous les CV |
-| GET | `/cv/:id` | Récupérer un CV |
-| PATCH | `/cv/:id` | Modifier un CV |
-| DELETE | `/cv/:id` | Supprimer un CV |
+1. Génération des utilisateurs.
+2. Génération des compétences.
+3. Génération des CV et de leurs relations.
 
-## 8. Validation des données
+L'application est initialisée avec `NestFactory.createApplicationContext(AppModule)`, sans démarrer le serveur HTTP.
 
-Les DTO sont utilisés pour définir les données acceptées par les API.
+Une fois le traitement terminé, le contexte NestJS est fermé automatiquement.
 
-Les décorateurs de `class-validator` permettent notamment de vérifier :
-- Les chaînes de caractères.
-- Les adresses e-mail.
-- Les champs obligatoires.
-- Les nombres entiers.
-- Les identifiants des relations.
+## 9. Vérification dans MySQL
 
-Un `ValidationPipe` global est configuré dans `main.ts` avec :
-- `whitelist: true` pour supprimer les propriétés non déclarées et non validées dans les DTO.
-- `transform: true` pour transformer les données lorsque cela est nécessaire.
+Après l'exécution, les données peuvent être vérifiées avec les requêtes SQL suivantes :
 
-## 9. Sécurisation des mots de passe
+```sql
+USE tp1_nestjs;
 
-Les mots de passe des utilisateurs sont hachés avec **bcrypt** avant leur enregistrement dans MySQL.
+SELECT COUNT(*) FROM user;
+SELECT COUNT(*) FROM skill;
+SELECT COUNT(*) FROM cv;
+```
 
-Le hachage est réalisé avec `bcrypt.hash()` et un coût de calcul de 10.
+Si la base était initialement vide, les résultats attendus sont :
 
-La vérification d'un mot de passe peut être réalisée avec `bcrypt.compare()`.
+| Table | Nombre d'enregistrements |
+|---|---:|
+| User | 10 |
+| Skill | 15 |
+| Cv | 20 |
 
-Les mots de passe ne doivent pas être exposés dans les réponses de l'API.
+Les CV peuvent également être consultés pour vérifier leurs associations avec les utilisateurs et les compétences.
 
-## 10. Factorisation du code
+## 10. Conclusion
 
-Afin d'éviter les répétitions, certaines opérations sont réutilisées dans les services.
+Cette partie permet d'automatiser le remplissage de la base de données avec des données fictives tout en respectant les relations entre les entités.
 
-Par exemple, la méthode `findOne()` :
-- Recherche une entité à partir de son identifiant.
-- Vérifie si elle existe.
-- Déclenche une `NotFoundException` si elle n'existe pas.
-
-Cette méthode est ensuite réutilisée dans `update()` et `remove()`.
-
-Les DTO de modification utilisent également `PartialType` pour reprendre les propriétés et validations du DTO de création en les rendant facultatives.
-
-## 11. Tests avec Postman
-
-Les API des trois ressources sont testées avec Postman.
-
-Les tests comprennent :
-- La création d'un utilisateur, d'une compétence et d'un CV.
-- La récupération de toutes les ressources.
-- La récupération d'une ressource par son identifiant.
-- La modification d'une ressource.
-- La suppression d'une ressource.
-- La vérification des relations entre les utilisateurs, les CV et les compétences.
-- La vérification du hachage des mots de passe dans MySQL.
-
-Pour créer un CV, il faut fournir l'identifiant d'un utilisateur existant et, si nécessaire, les identifiants des compétences à associer.
-
-## 12. Conclusion
-
-Cette partie permet de mettre en pratique la création d'une API REST avec NestJS et TypeORM, la modélisation des entités, la gestion des relations entre les tables MySQL et l'implémentation des opérations CRUD.
-
-Elle permet également d'utiliser les DTO, la validation des données, le hachage des mots de passe et la factorisation du code.
+L'utilisation de seeders facilite les tests de l'application et permet de disposer rapidement d'un jeu de données cohérent pour le développement.
