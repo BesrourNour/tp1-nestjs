@@ -12,5 +12,6 @@ import { Skill } from '../skill/entities/skill.entity';
   imports: [TypeOrmModule.forFeature([Cv, User, Skill])],
   controllers: [CvController],
   providers: [CvService],
+  exports: [CvService],
 })
 export class CvModule {}
