@@ -1,0 +1,40 @@
+
+import {
+  IsEnum,
+  IsOptional,
+  IsString,
+  MaxLength,
+  MinLength,
+} from 'class-validator';
+
+import { StatusEnum } from '../enums/status.enum';
+import { VALIDATION_MESSAGES } from '../../common/constants/validation-messages';
+
+export class UpdateTodoDto {
+  @IsOptional()
+  @IsString({
+    message: VALIDATION_MESSAGES.NAME_MUST_BE_STRING,
+  })
+  @MinLength(3, {
+    message: VALIDATION_MESSAGES.NAME_MIN_LENGTH,
+  })
+  @MaxLength(10, {
+    message: VALIDATION_MESSAGES.NAME_MAX_LENGTH,
+  })
+  name?: string;
+
+  @IsOptional()
+  @IsString({
+    message: VALIDATION_MESSAGES.DESCRIPTION_MUST_BE_STRING,
+  })
+  @MinLength(10, {
+    message: VALIDATION_MESSAGES.DESCRIPTION_MIN_LENGTH,
+  })
+  description?: string;
+
+  @IsOptional()
+  @IsEnum(StatusEnum, {
+    message: VALIDATION_MESSAGES.STATUS_INVALID,
+  })
+  status?: StatusEnum;
+}
