@@ -7,7 +7,7 @@ import { TodoModule } from './todo/todo.module';
 import { databaseConfig } from './config/database.config';
 
 @Module({
-  imports: [
+  imports: [ // les modules dont ce module dépend
     CommonModule,
     TodoModule,
     TypeOrmModule.forRoot(databaseConfig), // Configuration de la connexion à la base de données

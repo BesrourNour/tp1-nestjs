@@ -4,7 +4,7 @@ import { Inject, Injectable } from '@nestjs/common';
 @Injectable() // = la classe peut participer au système d'injection de dépendances
 export class CommonService {
   constructor(
-    @Inject('UUID_GENERATOR') // demande la dépendance du générateur d'UUID
+    @Inject('UUID_GENERATOR') // demande la dépendance du générateur d'UUID (si c'était une classe, on aurait pas besoin de l'annotation @Inject)
     private readonly generateUuid: () => string,
   ) {}
 

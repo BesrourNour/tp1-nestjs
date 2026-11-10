@@ -5,7 +5,7 @@ import { TodoEntity } from './entities/todo.entity';
 import { TodoService } from './todo.service';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([TodoEntity])],
+  imports: [TypeOrmModule.forFeature([TodoEntity])], // forFeature() déclare l'entité que le module TypeORM souhaite utiliser et met à disposition son repository pour l'injection.
   controllers: [TodoController],
   providers: [TodoService],
   exports: [TodoService],
