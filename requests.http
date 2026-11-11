@@ -1,3 +1,4 @@
+////// TESTS TP 1
 //POST http://localhost:3000/todos/test-without-database
 //Content-Type: application/json
 //
@@ -27,4 +28,29 @@
 
 //GET http://localhost:3000/todos/2
 
-GET http://localhost:3000/todos?status=TODO&search=task&page=1&limit=5
+//GET http://localhost:3000/todos?status=TODO&search=task&page=1&limit=5
+
+
+
+
+
+////// TESTS TP 2
+
+//// PARTIE 4 - Auth :
+
+//POST http://localhost:3000/auth/register
+//Content-Type: application/json
+//
+//{
+//    "email": "nour.besrour@insat.ucar.tn",
+//    "password": "12345678",
+//    "username": "nour"
+//}
+
+//POST http://localhost:3000/auth/login
+//Content-Type: application/json
+//
+//{
+//    "username": "nour",
+//    "password": "12345678"
+//}

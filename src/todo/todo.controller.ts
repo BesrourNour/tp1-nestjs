@@ -1,20 +1,32 @@
 
-import { Body, Controller, Post , Patch, Param, ParseIntPipe, Delete, HttpCode, HttpStatus, Get, Query} from '@nestjs/common';
+import { Body, Controller, Post , Patch, Param, ParseIntPipe, Delete, HttpCode, HttpStatus, Get, Query, Req} from '@nestjs/common';
 import { CreateTodoDto } from './dto/create-todo.dto';
 import { TodoEntity } from './entities/todo.entity';
 import { TodoService } from './todo.service';
 import { UpdateTodoDto } from './dto/update-todo.dto';
 import { GetTodosQueryDto } from './dto/get-todos-query.dto';
+import { Request } from 'express';
+
+
+type AuthenticatedRequest = Request & {
+  userId: number;
+};
 
 @Controller('todos')
 export class TodoController {
   constructor(private readonly todoService: TodoService) {}
 
   // Créer un Todo
-  @Post()
-  addTodo(@Body() createTodoDto: CreateTodoDto): Promise<TodoEntity> {
-    return this.todoService.addTodo(createTodoDto);
-  }
+ @Post()
+  addTodo(
+  @Body() createTodoDto: CreateTodoDto,
+  @Req() req: AuthenticatedRequest,
+  ): Promise<TodoEntity> {
+  return this.todoService.addTodo(
+    createTodoDto,
+    req.userId,
+  );
+}
 
   // Créer un Todo sans base de données
   @Post('test-without-database')
@@ -27,31 +39,46 @@ export class TodoController {
   // Modifier un Todo
   @Patch(':id')
   updateTodo(
-    @Param('id', ParseIntPipe) id: number, // prend l'id de l'URL et le convertit en entier
-    @Body() updateTodoDto: UpdateTodoDto, // prend le corps de la requête et le convertit en objet UpdateTodoDto
-  ) {
-    return this.todoService.updateTodo(id, updateTodoDto);
-  }
-  
+  @Param('id', ParseIntPipe) id: number,
+  @Body() updateTodoDto: UpdateTodoDto,
+  @Req() req: AuthenticatedRequest,
+) {
+  return this.todoService.updateTodo(
+    id,
+    updateTodoDto,
+    req.userId,
+  );
+}
   // Supprimer définitivement
-  @Delete(':id')
-  @HttpCode(HttpStatus.NO_CONTENT) // code 204, pour indiquer que la réponse(suppression réussie) n'a pas de contenu
-  deleteTodo(@Param('id', ParseIntPipe) id: number) {
-    return this.todoService.deleteTodo(id);
-  }
-  
-  // Supprimer temporairement
-  @Delete(':id/soft')
+ @Delete(':id')
   @HttpCode(HttpStatus.NO_CONTENT)
-  softDeleteTodo(@Param('id', ParseIntPipe) id: number) {
-    return this.todoService.softDeleteTodo(id);
-  }
+  deleteTodo(
+  @Param('id', ParseIntPipe) id: number,
+  @Req() req: AuthenticatedRequest,
+) {
+  return this.todoService.deleteTodo(
+    id,
+    req.userId,
+  );
+}
+  
+ @Delete(':id/soft')
+@HttpCode(HttpStatus.NO_CONTENT)
+softDeleteTodo(
+  @Param('id', ParseIntPipe) id: number,
+  @Req() req: AuthenticatedRequest,
+) {
+  return this.todoService.softDeleteTodo(id, req.userId);
+}
   
   // Restaurer un Todo
-  @Patch(':id/restore')
-  restoreTodo(@Param('id', ParseIntPipe) id: number) {
-    return this.todoService.restoreTodo(id);
-  }
+@Patch(':id/restore')
+restoreTodo(
+  @Param('id', ParseIntPipe) id: number,
+  @Req() req: AuthenticatedRequest,
+) {
+  return this.todoService.restoreTodo(id, req.userId);
+}
 
   // Compter les Todos par statut
 @Get('stats/status')

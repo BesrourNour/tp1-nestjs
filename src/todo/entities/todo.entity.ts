@@ -27,4 +27,7 @@ export class TodoEntity extends BaseEntity{
     default: StatusEnum.TODO,
   })
   status: StatusEnum;
+
+  @Column({ type: 'int' })
+  userId: number;
 }

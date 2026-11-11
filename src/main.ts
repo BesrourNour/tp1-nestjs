@@ -7,7 +7,8 @@ async function bootstrap() {
 
   app.useGlobalPipes( // applique le pipe de validation à toute l'app
     new ValidationPipe({
-      whitelist: true, // supprime les propriétés non définies dans le DTO
+      whitelist: true, // retire les champs non déclarés dans le DTO
+      forbidNonWhitelisted: true, // renvoie une erreur si un champ inconnu est envoyé
       transform: true, // transforme les types de données (ex: string -> number) pour correspondre aux types définis dans le DTO
     }),
   );

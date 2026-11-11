@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { NotFoundException, BadRequestException } from '@nestjs/common';
+import { NotFoundException, BadRequestException,  ForbiddenException } from '@nestjs/common';
 
 import { Repository } from 'typeorm'; // offre les méthodes CRUD
 import { TodoEntity } from './entities/todo.entity';
@@ -18,17 +18,18 @@ export class TodoService {
 
   // Création d'un Todo
   // Version 1 : création réelle dans la base de données
-  async addTodo( // méthode asynchrone pour gérer les opérations I/O de base de données
-    createTodoDto: CreateTodoDto,
-  ): Promise<TodoEntity> { // promise = valeur qui sera disponible dans le futur (résultat de l'opération asynchrone)
-    const todo = this.todoRepository.create({
-      ...createTodoDto,
-      status: StatusEnum.TODO, // pour empêcher que le client ne définisse le statut lors de la création d'une tâche, on le fixe à TODO par défaut
-    });
+ async addTodo(
+  createTodoDto: CreateTodoDto,
+  userId: number,
+): Promise<TodoEntity> {
+  const todo = this.todoRepository.create({
+    ...createTodoDto,
+    userId: userId,
+    status: StatusEnum.TODO,
+  });
 
-    return this.todoRepository.save(todo);
-  }
-
+  return this.todoRepository.save(todo);
+}
   // Version 2 : simulation sans enregistrement en base de données
   addTodoWithoutDatabase(
     createTodoDto: CreateTodoDto,
@@ -42,63 +43,102 @@ export class TodoService {
   }
 
   // Modifier un Todo existant
-  async updateTodo(
-    id: number,
-    updateTodoDto: UpdateTodoDto,
-  ): Promise<TodoEntity> {
-    const todo = await this.todoRepository.findOneBy({ id });
+async updateTodo(
+  id: number,
+  updateTodoDto: UpdateTodoDto,
+  userId: number,
+): Promise<TodoEntity> {
 
-    if (!todo) {
-      throw new NotFoundException(`Todo avec l'id ${id} introuvable`);
-    }
+  const todo = await this.todoRepository.findOneBy({ id });
 
-    Object.assign(todo, updateTodoDto);
-
-    return await this.todoRepository.save(todo);
+  if (!todo) {
+    throw new NotFoundException('Todo introuvable');
   }
+
+  if (todo.userId !== userId) {
+    throw new ForbiddenException(
+      'Vous ne pouvez pas modifier le Todo d un autre utilisateur',
+    );
+  }
+
+  Object.assign(todo, updateTodoDto);
+
+  return this.todoRepository.save(todo);
+}
 
   // Supprimer définitivement un Todo
-  async deleteTodo(id: number): Promise<void> {
-    const todo = await this.todoRepository.findOne({
-      where: { id },
-      withDeleted: true, // permet de trouver les lignes soft-deleted
-    });
+async deleteTodo(
+  id: number,
+  userId: number,
+): Promise<void> {
 
-    if (!todo) {
-      throw new NotFoundException(`Todo avec l'id ${id} introuvable`);
-    }
+  const todo = await this.todoRepository.findOne({
+    where: { id },
+    withDeleted: true,
+  });
 
-    await this.todoRepository.delete(id);
+  if (!todo) {
+    throw new NotFoundException('Todo introuvable');
   }
+
+  if (todo.userId !== userId) {
+    throw new ForbiddenException(
+      'Vous ne pouvez pas supprimer le Todo d un autre utilisateur',
+    );
+  }
+
+  await this.todoRepository.delete(id);
+}
 
   // Supprimer temporairement un Todo
-  async softDeleteTodo(id: number): Promise<void> {
-    const todo = await this.todoRepository.findOneBy({ id });
+ async softDeleteTodo(
+  id: number,
+  userId: number,
+): Promise<void> {
 
-    if (!todo) {
-      throw new NotFoundException(`Todo avec l'id ${id} introuvable`);
-    }
+  const todo = await this.todoRepository.findOneBy({ id });
 
-    await this.todoRepository.softDelete(id);
+  if (!todo) {
+    throw new NotFoundException('Todo introuvable');
   }
 
+  if (todo.userId !== userId) {
+    throw new ForbiddenException(
+      'Vous ne pouvez pas supprimer le Todo d un autre utilisateur',
+    );
+  }
+
+  await this.todoRepository.softDelete(id);
+}
   // Restaurer un Todo supprimé temporairement
-  async restoreTodo(id: number): Promise<void> {
-    const todo = await this.todoRepository.findOne({
-      where: { id },
-      withDeleted: true,
-    });
+async restoreTodo(
+  id: number,
+  userId: number,
+): Promise<void> {
 
-    if (!todo) {
-      throw new NotFoundException(`Todo avec l'id ${id} introuvable`);
-    }
+  const todo = await this.todoRepository.findOne({
+    where: { id },
+    withDeleted: true,
+  });
 
-    if (todo.deletedAt === null) {
-      throw new BadRequestException('Ce Todo n’est pas supprimé temporairement');
-    }
-
-    await this.todoRepository.restore(id);
+  if (!todo) {
+    throw new NotFoundException('Todo introuvable');
   }
+
+  if (todo.userId !== userId) {
+    throw new ForbiddenException(
+      'Vous ne pouvez pas restaurer le Todo d un autre utilisateur',
+    );
+  }
+
+  if (todo.deletedAt === null) {
+    throw new BadRequestException(
+      'Ce Todo n’est pas supprimé temporairement',
+    );
+  }
+
+  await this.todoRepository.restore(id);
+}
 
   // Compter le nombre de Todos par statut
   async countTodosByStatus(): Promise<Record<StatusEnum, number>> { // Record<StatusEnum, number> = objet js dont les clés sont de type StatusEnum et les valeurs sont de type number
