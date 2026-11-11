@@ -1,0 +1,75 @@
+
+@baseUrl = http://localhost:3000
+
+### Variables remplies après les premières requêtes
+@tokenA = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjMsInVzZXJuYW1lIjoidXNlckEiLCJyb2xlIjoidXNlciIsImlhdCI6MTc5NDQwOTgyNiwiZXhwIjoxNzk0NDEzNDI2fQ.ZDHOLCax7ZY3E_hmIX0kB0Jp5WWr6QglQ3oJX19zyMY
+@tokenB = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjQsInVzZXJuYW1lIjoidXNlckIiLCJyb2xlIjoidXNlciIsImlhdCI6MTc5NDQwODQzNywiZXhwIjoxNzk0NDEyMDM3fQ.2iFlG6IxN6rGdg5w7o7R4e51BM-J8JjhJdXJ_A6ueWs
+@cvA = ID_DU_CV_DE_A
+@cvB = ID_DU_CV_DE_B
+
+
+### Test 1 — Inscription utilisateur A
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+    "username": "userA",
+  "email": "userA1@example.com",
+  "password": "Test1234!"
+}
+
+### Test 2 — Inscription utilisateur B
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+    "username": "userB",
+  "email": "userB@example.com",
+  "password": "Test1234!"
+}
+
+### Test 3 — Connexion utilisateur A
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "username": "userA",
+  "password": "Test1234!"
+}
+
+### Test 4 — Connexion utilisateur B
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "username": "userB",
+  "password": "Test1234!"
+}
+
+
+### Test 5 — A crée son CV
+POST {{baseUrl}}/cv
+Authorization: Bearer {{tokenA}}
+Content-Type: application/json
+
+{
+  "name": "CV de A",
+  "firstname": "personne A",
+  "age": 22,
+  "cin": "12345678",
+  "job": "Développeur",
+  "path": "/cvs/cv-a.pdf",
+  "skillIds": []
+}
+
+### Test 6 — B crée son CV
+POST {{baseUrl}}/cv
+Authorization: Bearer {{tokenB}}
+Content-Type: application/json
+
+{
+  "name": "CV de B",
+  "firstname": "personne B",
+  "userId": 4,
+  "skillIds": []
+}

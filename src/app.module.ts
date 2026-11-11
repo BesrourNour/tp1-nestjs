@@ -8,15 +8,19 @@ import { databaseConfig } from './config/database.config';
 import { UserModule } from './user/user.module';
 import { CvModule } from './cv/cv.module';
 import { SkillModule } from './skill/skill.module';
+import { AuthModule } from './auth/auth.module';
+import { ConfigModule } from '@nestjs/config';
 
 @Module({
   imports: [
+    ConfigModule.forRoot({ isGlobal: true }), // permet de charger les vars d'env depuis .env et de les rendre disponibles dans toute l'app
     CommonModule,
     TodoModule,
     TypeOrmModule.forRoot(databaseConfig),
     UserModule,
     CvModule,
-    SkillModule, // Configuration de la connexion à la base de données
+    SkillModule,
+    AuthModule, // Configuration de la connexion à la base de données
   ],
   controllers: [AppController],
   providers: [AppService],

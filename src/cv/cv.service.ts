@@ -1,3 +1,4 @@
+
 import {
   Injectable,
   NotFoundException,
@@ -7,7 +8,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { In, Repository } from 'typeorm';
 
 import { Cv } from './entities/cv.entity';
-import { User } from '../user/entities/user.entity';
+import { User , UserRole} from '../user/entities/user.entity';
 import { Skill } from '../skill/entities/skill.entity';
 
 import { CreateCvDto } from './dto/create-cv.dto';
@@ -26,9 +27,12 @@ export class CvService {
     private readonly skillRepository: Repository<Skill>,
   ) {}
 
-  // Create
-  async create(createCvDto: CreateCvDto): Promise<Cv> {
-    const { userId, skillIds, ...cvData } = createCvDto;
+  // Create: affecter le CV au user connecté
+  async create(
+    createCvDto: CreateCvDto,
+    userId: number,
+  ): Promise<Cv> {
+    const { skillIds, ...cvData } = createCvDto;
 
     const user = await this.userRepository.findOne({
       where: { id: userId },
@@ -46,7 +50,9 @@ export class CvService {
       });
 
       if (skills.length !== new Set(skillIds).size) {
-        throw new NotFoundException('One or more skills were not found');
+        throw new NotFoundException(
+          'One or more skills were not found',
+        );
       }
     }
 
@@ -56,23 +62,34 @@ export class CvService {
       skills,
     });
 
-    return await this.cvRepository.save(cv);
+    return this.cvRepository.save(cv);
   }
 
-  // Find all
-  async findAll(): Promise<Cv[]> {
-    return await this.cvRepository.find({
-      relations: {
-        user: true,
-        skills: true,
-      },
-    });
-  }
+  // Find all: récupérer uniquement les CV du user connecté
+  
+async findAll(userId: number, role: UserRole): Promise<Cv[]> {
+  const where =
+    role === UserRole.ADMIN
+      ? {}
+      : { user: { id: userId } };
 
-  // Find one
-  async findOne(id: number): Promise<Cv> {
+  return this.cvRepository.find({
+    where,
+    relations: {
+      user: true,
+      skills: true,
+    },
+  });
+}
+
+
+  // Find one: vérifier que le CV appartient au user
+  async findOne(id: number, userId: number): Promise<Cv> {
     const cv = await this.cvRepository.findOne({
-      where: { id },
+      where: {
+        id,
+        user: { id: userId },
+      },
       relations: {
         user: true,
         skills: true,
@@ -80,31 +97,27 @@ export class CvService {
     });
 
     if (!cv) {
-      throw new NotFoundException(`CV ${id} not found`);
+      throw new NotFoundException(
+        `CV ${id} not found`,
+      );
     }
 
     return cv;
   }
 
-  // Update
-  async update(id: number, updateCvDto: UpdateCvDto): Promise<Cv> {
-    const cv = await this.findOne(id);
+  // Update: modifier uniquement ses propres CV
+  async update(
+    id: number,
+    updateCvDto: UpdateCvDto,
+    userId: number,
+  ): Promise<Cv> {
+    const cv = await this.findOne(id, userId);
 
-    const { userId, skillIds, ...cvData } = updateCvDto;
+    // Le propriétaire ne peut pas être modifié via le DTO
+    const { userId: ignoredUserId, skillIds, ...cvData } =
+      updateCvDto;
 
     this.cvRepository.merge(cv, cvData);
-
-    if (userId !== undefined) {
-      const user = await this.userRepository.findOne({
-        where: { id: userId },
-      });
-
-      if (!user) {
-        throw new NotFoundException(`User ${userId} not found`);
-      }
-
-      cv.user = user;
-    }
 
     if (skillIds !== undefined) {
       const skills = skillIds.length > 0
@@ -114,18 +127,21 @@ export class CvService {
         : [];
 
       if (skills.length !== new Set(skillIds).size) {
-        throw new NotFoundException('One or more skills were not found');
+        throw new NotFoundException(
+          'One or more skills were not found',
+        );
       }
 
       cv.skills = skills;
     }
 
-    return await this.cvRepository.save(cv);
+    return this.cvRepository.save(cv);
   }
 
-  // Remove
-  async remove(id: number): Promise<void> {
-    const cv = await this.findOne(id);
+  // Remove: supprimer uniquement ses propres CV
+  async remove(id: number, userId: number): Promise<void> {
+    const cv = await this.findOne(id, userId);
+
     await this.cvRepository.remove(cv);
   }
 }
