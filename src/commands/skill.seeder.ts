@@ -1,4 +1,3 @@
-
 import { SkillService } from '../skill/skill.service';
 import { Skill } from '../skill/entities/skill.entity';
 import { CreateSkillDto } from '../skill/dto/create-skill.dto';
