@@ -2,7 +2,7 @@
 @baseUrl = http://localhost:3000
 
 ### Variables remplies après les premières requêtes
-@tokenA = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjMsInVzZXJuYW1lIjoidXNlckEiLCJyb2xlIjoidXNlciIsImlhdCI6MTc5NDQyNTg0NCwiZXhwIjoxNzk0NDI5NDQ0fQ.bK7bZByMsr9wTb4Ppz44JsxS-RjfTQudnJiCbitMbP8
+@tokenA = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjExLCJ1c2VybmFtZSI6Im5vdXIiLCJyb2xlIjoidXNlciIsImlhdCI6MTc5NDQzMTI5MiwiZXhwIjoxNzk0NDM0ODkyfQ.oXtIuDd2RANsONKStypOESw4xrG-bHa9lsRC6rCzXxc
 @tokenB = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjQsInVzZXJuYW1lIjoidXNlckIiLCJyb2xlIjoidXNlciIsImlhdCI6MTc5NDQyNTg2NiwiZXhwIjoxNzk0NDI5NDY2fQ.9_Ok7XOvpCIxuk3mlIVAkjMBOVYnjdvq210F3k_VExA
 
 
@@ -32,8 +32,8 @@ POST {{baseUrl}}/auth/login
 Content-Type: application/json
 
 {
-  "username": "userA",
-  "password": "Test1234!"
+  "username": "nour",
+  "password": "12345678"
 }
 
 ### Test 4 — Connexion utilisateur B

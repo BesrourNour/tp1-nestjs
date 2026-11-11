@@ -38,14 +38,14 @@
 
 //// PARTIE 4 - Auth :
 
-//POST http://localhost:3000/auth/register
-//Content-Type: application/json
-//
-//{
-//    "email": "nour.besrour@insat.ucar.tn",
-//    "password": "12345678",
-//    "username": "nour"
-//}
+POST http://localhost:3000/auth/register
+Content-Type: application/json
+
+{
+    "email": "nour.besrour@insat.ucar.tn",
+    "password": "12345678",
+    "username": "nour"
+}
 
 //POST http://localhost:3000/auth/login
 //Content-Type: application/json

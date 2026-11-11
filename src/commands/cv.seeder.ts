@@ -13,7 +13,7 @@ import { UserService } from '../user/user.service';
 import { SkillService } from '../skill/skill.service';
 import { CvService } from '../cv/cv.service';
 
-import { User } from '../user/entities/user.entity';
+import { User, UserRole } from '../user/entities/user.entity';
 import { Skill } from '../skill/entities/skill.entity';
 import { Cv } from '../cv/entities/cv.entity';
 
@@ -38,7 +38,8 @@ async function seedCVs(
     throw new Error('At least 2 skills are required.');
   }
 
-  const existingCVs = await cvService.findAll();
+  //const existingCVs = await cvService.findAll();
+  const existingCVs = await cvService.findAll(0, UserRole.ADMIN);
   const cvs: Cv[] = [];
 
   // Keep track of CINs already present in the database
@@ -99,18 +100,16 @@ async function seedCVs(
 
     // Prepare CV data
     const cvData: CreateCvDto = {
-      name: randLastName(),
-      firstname: randFirstName(),
-      age: randNumber({ min: 18, max: 60 }),
-      cin,
-      job: randJobTitle(),
-      path,
-      userId: user.id,
-      skillIds: selectedSkillIds,
+    name: randLastName(),
+    firstname: randFirstName(),
+    age: randNumber({ min: 18, max: 60 }),
+    cin,
+    job: randJobTitle(),
+    path,
+    skillIds: selectedSkillIds,
     };
-
-    // Save CV using CvService
-    const createdCv = await cvService.create(cvData);
+    
+    const createdCv = await cvService.create(cvData, user.id);
 
     cvs.push(createdCv);
     existingCVs.push(createdCv);
