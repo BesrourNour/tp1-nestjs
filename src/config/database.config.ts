@@ -10,7 +10,7 @@ export const databaseConfig: TypeOrmModuleOptions = {
   host: '127.0.0.1',
   port: 3306,
   username: 'root',
-  password: '',
+  password: 'pass1111',
   database: 'tp1_nestjs',
   entities: [TodoEntity, User, Cv, Skill],
   synchronize: true, // Synchronize automatically the database schema with the entities (use with caution in production)

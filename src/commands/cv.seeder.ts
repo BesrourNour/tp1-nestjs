@@ -1,5 +1,3 @@
-
-import { NestFactory } from '@nestjs/core';
 import {
   randFirstName,
   randLastName,
@@ -7,25 +5,16 @@ import {
   randNumber,
 } from '@ngneat/falso';
 
-import { AppModule } from '../app.module';
-
-import { UserService } from '../user/user.service';
-import { SkillService } from '../skill/skill.service';
 import { CvService } from '../cv/cv.service';
-
 import { User } from '../user/entities/user.entity';
 import { Skill } from '../skill/entities/skill.entity';
 import { Cv } from '../cv/entities/cv.entity';
-
 import { CreateCvDto } from '../cv/dto/create-cv.dto';
-
-import { seedUsers } from './user.seeder';
-import { seedSkills } from './skill.seeder';
 
 const CV_COUNT = 20;
 
 // Generate CVs and their relationships
-async function seedCVs(
+export async function seedCVs(
   cvService: CvService,
   users: User[],
   skills: Skill[],
@@ -120,33 +109,3 @@ async function seedCVs(
 
   return cvs;
 }
-
-// Standalone application
-async function bootstrap() {
-  const app = await NestFactory.createApplicationContext(AppModule);
-
-  try {
-    // Retrieve existing services
-    const userService = app.get(UserService);
-    const skillService = app.get(SkillService);
-    const cvService = app.get(CvService);
-
-    // Seed users first
-    const users = await seedUsers(userService);
-
-    // Seed skills second
-    const skills = await seedSkills(skillService);
-
-    // Seed CVs and their relationships
-    await seedCVs(cvService, users, skills);
-
-    console.log('Database seeding completed successfully.');
-  } finally {
-    await app.close();
-  }
-}
-
-bootstrap().catch((error) => {
-  console.error('Database seeding failed:', error);
-  process.exitCode = 1;
-});
