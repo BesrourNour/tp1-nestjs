@@ -114,7 +114,7 @@ async findAll(userId: number, role: UserRole): Promise<Cv[]> {
     const cv = await this.findOne(id, userId);
 
     // Le propriétaire ne peut pas être modifié via le DTO
-    const { userId: ignoredUserId, skillIds, ...cvData } =
+    const { skillIds, ...cvData } =
       updateCvDto;
 
     this.cvRepository.merge(cv, cvData);

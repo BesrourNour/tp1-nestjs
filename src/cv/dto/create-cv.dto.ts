@@ -33,9 +33,9 @@ export class CreateCvDto {
   @IsNotEmpty()
   path: string;
 
-  @IsInt()
-  @IsPositive()
-  userId: number;
+  //@IsInt()
+  //@IsPositive()
+  //userId: number;
 
   @IsOptional()
   @IsArray()

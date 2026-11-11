@@ -5,18 +5,20 @@ import { UpdateCvDto } from './dto/update-cv.dto';
 import { AuthGuard } from '@nestjs/passport';
 import { AdminGuard } from '../auth/guards/admin/admin.guard';
 
-@UseGuards(AuthGuard('jwt'))
+@UseGuards(AuthGuard('jwt')) // applique le guard d'authentification à toutes les routes du contrôleur
 @Controller('cv')
 export class CvController {
   constructor(private readonly cvService: CvService) {}
 
   @Post()
   create(@Body() createCvDto: CreateCvDto, @Request() req: any) {
+    console.log('Route POST /cv atteinte');
     return this.cvService.create(createCvDto, req.user.id);
   }
 
   @Get()
 findAll(@Request() req: any) {
+  console.log('Route GET /cv atteinte');
   return this.cvService.findAll(
     req.user.id,
     req.user.role,

@@ -2,10 +2,9 @@
 @baseUrl = http://localhost:3000
 
 ### Variables remplies après les premières requêtes
-@tokenA = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjMsInVzZXJuYW1lIjoidXNlckEiLCJyb2xlIjoidXNlciIsImlhdCI6MTc5NDQwOTgyNiwiZXhwIjoxNzk0NDEzNDI2fQ.ZDHOLCax7ZY3E_hmIX0kB0Jp5WWr6QglQ3oJX19zyMY
-@tokenB = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjQsInVzZXJuYW1lIjoidXNlckIiLCJyb2xlIjoidXNlciIsImlhdCI6MTc5NDQwODQzNywiZXhwIjoxNzk0NDEyMDM3fQ.2iFlG6IxN6rGdg5w7o7R4e51BM-J8JjhJdXJ_A6ueWs
-@cvA = ID_DU_CV_DE_A
-@cvB = ID_DU_CV_DE_B
+@tokenA = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjMsInVzZXJuYW1lIjoidXNlckEiLCJyb2xlIjoidXNlciIsImlhdCI6MTc5NDQyNTg0NCwiZXhwIjoxNzk0NDI5NDQ0fQ.bK7bZByMsr9wTb4Ppz44JsxS-RjfTQudnJiCbitMbP8
+@tokenB = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjQsInVzZXJuYW1lIjoidXNlckIiLCJyb2xlIjoidXNlciIsImlhdCI6MTc5NDQyNTg2NiwiZXhwIjoxNzk0NDI5NDY2fQ.9_Ok7XOvpCIxuk3mlIVAkjMBOVYnjdvq210F3k_VExA
+
 
 
 ### Test 1 — Inscription utilisateur A
@@ -53,12 +52,12 @@ Authorization: Bearer {{tokenA}}
 Content-Type: application/json
 
 {
-  "name": "CV de A",
+  "name": "CV 2 de A",
   "firstname": "personne A",
   "age": 22,
   "cin": "12345678",
   "job": "Développeur",
-  "path": "/cvs/cv-a.pdf",
+  "path": "/cvs/cv2-a.pdf",
   "skillIds": []
 }
 
@@ -68,8 +67,113 @@ Authorization: Bearer {{tokenB}}
 Content-Type: application/json
 
 {
-  "name": "CV de B",
+  "name": "CV 2 de B",
   "firstname": "personne B",
-  "userId": 4,
+  "age": 25,
+  "cin": "87654321",
+  "job": "Designer",
+  "path": "/cvs/cv2-b.pdf",
   "skillIds": []
+}
+
+
+### Test 7 — A liste ses CV
+GET {{baseUrl}}/cv
+Authorization: Bearer {{tokenA}}
+
+### Test 8 — B liste ses CV
+GET {{baseUrl}}/cv
+Authorization: Bearer {{tokenB}}
+
+@cvA = 1
+@cvB = 2
+
+### Test 9 — A consulte son CV
+GET {{baseUrl}}/cv/{{cvA}}
+Authorization: Bearer {{tokenA}}
+
+### Test 10 — A tente de consulter le CV de B
+GET {{baseUrl}}/cv/{{cvB}}
+Authorization: Bearer {{tokenA}}
+
+
+### Test 11 — A modifie son CV
+PATCH {{baseUrl}}/cv/{{cvA}}
+Authorization: Bearer {{tokenA}}
+Content-Type: application/json
+
+{
+  "name": "CV de A modifié"
+}
+
+### Test 12 — A tente de modifier le CV de B
+PATCH {{baseUrl}}/cv/{{cvB}}
+Authorization: Bearer {{tokenA}}
+Content-Type: application/json
+
+{
+  "name": "CV de B modifié par A"
+}
+
+
+### Test 13 — A supprime son CV
+DELETE {{baseUrl}}/cv/{{cvA}}
+Authorization: Bearer {{tokenA}}
+
+### Test 14 — A tente de supprimer le CV de B
+DELETE {{baseUrl}}/cv/{{cvB}}
+Authorization: Bearer {{tokenA}}
+
+### Test 15 — B vérifie que son CV existe toujours
+GET {{baseUrl}}/cv/{{cvB}}
+Authorization: Bearer {{tokenB}}
+
+
+### Test 16 — Créer sans JWT
+POST {{baseUrl}}/cv
+Content-Type: application/json
+
+{
+  "title": "CV sans connexion",
+  "description": "Test",
+  "skillIds": []
+}
+
+### Test 17 — Lister sans JWT
+GET {{baseUrl}}/cv
+
+### Test 18 — Consulter sans JWT
+GET {{baseUrl}}/cv/{{cvB}}
+
+### Test 19 — Modifier sans JWT
+PATCH {{baseUrl}}/cv/{{cvB}}
+Content-Type: application/json
+
+{
+  "name": "Modification non autorisée"
+}
+
+### Test 20 — Supprimer sans JWT
+DELETE {{baseUrl}}/cv/{{cvB}}
+
+
+### Test 21 — A tente de créer un CV en se déclarant comme B
+POST {{baseUrl}}/cv
+Authorization: Bearer {{tokenA}}
+Content-Type: application/json
+
+{
+  "name": "Tentative de changement de propriétaire",
+  "description": "Test de sécurité",
+  "userId": 2,
+  "skillIds": []
+}
+
+### Test 22 — A tente de transférer son CV à B
+PATCH {{baseUrl}}/cv/{{cvA}}
+Authorization: Bearer {{tokenA}}
+Content-Type: application/json
+
+{
+  "userId": 2
 }

@@ -8,16 +8,18 @@ import { AuthService } from './auth.service';
 import { PassportModule } from '@nestjs/passport';
 import { LocalStrategy } from './strategies/local.strategy';
 import { JwtStrategy } from './strategies/jwt.strategy';
+import { ConfigService } from '@nestjs/config'; // ConfigService pour lire les vars d'env de manière typée et sécurisée
 
 @Module({
   imports: [
     TypeOrmModule.forFeature([User]), // permet au service AuthService d'injecter le repository de l'entité User
     PassportModule,
-    JwtModule.register({ // permet de générer le token
-      secret: process.env.JWT_SECRET || 'dev-only-secret-change-me',
-      signOptions: {
-        expiresIn: '1h',
-      },
+    JwtModule.registerAsync({ // permet de générer le token - register synchrone ne permet pas l'injection de dépendance
+      inject: [ConfigService],  // injecte le ConfigService pour accéder aux variables d'environnement
+      useFactory: async (configService: ConfigService) => ({ // async si on doit lire un secret depuis vault etc
+        secret: configService.getOrThrow<string>('JWT_SECRET'),
+        signOptions: { expiresIn: '1h' },
+      }),
     }),
   ],
   controllers: [AuthController],
