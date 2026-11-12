@@ -16,7 +16,7 @@ import { ConfigModule } from '@nestjs/config';
     ConfigModule.forRoot({ isGlobal: true }), // permet de charger les vars d'env depuis .env et de les rendre disponibles dans toute l'app
     CommonModule,
     TodoModule,
-    TypeOrmModule.forRoot(databaseConfig),
+    TypeOrmModule.forRoot(databaseConfig), // forRoot permet de configurer la connexion à la BD avec les options définies dans databaseConfig
     UserModule,
     CvModule,
     SkillModule,
