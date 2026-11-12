@@ -1,13 +1,17 @@
 
 @baseUrl = http://localhost:3000
 
+@tokenUserA = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjExLCJ1c2VybmFtZSI6Im5vdXIiLCJyb2xlIjoidXNlciIsImlhdCI6MTc5NDQ3NTM3MCwiZXhwIjoxNzk0NDc4OTcwfQ.9b5ENjaIzMliKhcH5E5qgthOQ3D7gf5hq177BgSAv-Y
+@tokenUserB = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjMsInVzZXJuYW1lIjoiTm9idWtvSWJyYWhpbTMiLCJyb2xlIjoidXNlciIsImlhdCI6MTc5NDQ3NTM4MywiZXhwIjoxNzk0NDc4OTgzfQ.4x5on6Hl_uShqUN3fUpuxVNYdtPoRcHO7iaXGXwNhqo
+@tokenAdmin = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjEyLCJ1c2VybmFtZSI6ImFkbWluIiwicm9sZSI6ImFkbWluIiwiaWF0IjoxNzk0NDc1Mzk0LCJleHAiOjE3OTQ0Nzg5OTR9.Mv_p-BD9AtrMKRdk-Z_i8UGIW7My3DYTUhSVRlPJ8vs
+
 ### Login USER A
 POST {{baseUrl}}/auth/login
 Content-Type: application/json
 
 {
-  "username": "userA",
-  "password": "passwordA"
+  "username": "nour",
+  "password": "12345678"
 }
 
 ### Login USER B
@@ -15,8 +19,8 @@ POST {{baseUrl}}/auth/login
 Content-Type: application/json
 
 {
-  "username": "userB",
-  "password": "passwordB"
+  "username": "NobukoIbrahim3",
+  "password": "Seed@123456"
 }
 
 ### Login ADMIN
@@ -25,5 +29,31 @@ Content-Type: application/json
 
 {
   "username": "admin",
-  "password": "adminPassword"
+  "password": "Admin@123456"
 }
+
+
+### USER A crée son CV
+POST {{baseUrl}}/cv
+Authorization: Bearer {{tokenUserA}}
+Content-Type: application/json
+
+{
+  "name": "Dupont",
+  "firstname": "Alice",
+  "age": 22,
+  "cin": "TESTCIN001",
+  "job": "Data Scientist",
+  "path": "/cvs/alice.pdf"
+}
+
+
+### Un USER ne doit voir que ses propres CV
+GET {{baseUrl}}/cv
+Authorization: Bearer {{tokenUserB}}
+
+### L'ADMIN peut consulter tous les CV
+GET {{baseUrl}}/cv
+Authorization: Bearer {{tokenAdmin}}
+
+

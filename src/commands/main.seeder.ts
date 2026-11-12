@@ -9,6 +9,7 @@ import { CvService } from '../cv/cv.service';
 import { seedUsers } from './user.seeder';
 import { seedSkills } from './skill.seeder';
 import { seedCVs } from './cv.seeder';
+import { seedAdmins } from './admin.seeder';
 
 // Standalone application
 async function bootstrap() {
@@ -20,6 +21,8 @@ async function bootstrap() {
     const skillService = app.get(SkillService);
     const cvService = app.get(CvService);
 
+    await seedAdmins(userService);
+    
     // Seed users first
     const users = await seedUsers(userService);
 
