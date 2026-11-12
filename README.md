@@ -49,10 +49,18 @@ src/
 └── commands/
     ├── user.seeder.ts
     ├── skill.seeder.ts
-    └── cv.seeder.ts
+    ├── cv.seeder.ts
+    └── main.seeder.ts
 ```
 
-Chaque fichier est responsable de la génération et de l'insertion d'une ressource spécifique.
+Chaque fichier possède un rôle précis :
+
+- **user.seeder.ts** : génération et insertion des utilisateurs.
+- **skill.seeder.ts** : génération et insertion des compétences.
+- **cv.seeder.ts** : génération des CV et établissement de leurs relations.
+- **main.seeder.ts** : initialisation de l'application NestJS et orchestration des trois seeders.
+
+Cette organisation sépare la logique de génération des données de leur exécution globale.
 
 ## 5. Seeder des utilisateurs
 
@@ -102,7 +110,7 @@ Les informations générées comprennent :
 
 La génération utilise `@ngneat/falso` pour produire des données aléatoires.
 
-Chaque CV est associé à un utilisateur existant et à un ensemble de compétences sélectionnées aléatoirement.
+Chaque CV est associé à un utilisateur existant et à un ensemble de compétences sélectionnées aléatoirement (entre 2 et 5).
 
 Les relations sont établies à l'aide de `CvService`.
 
@@ -124,11 +132,15 @@ npm install
 
 ### Génération des données
 
-Une seule commande permet d'exécuter les trois seeders :
+Le fichier `main.seeder.ts` centralise l'exécution des trois seeders.
+
+La commande suivante permet de lancer l'ensemble du processus :
 
 ```bash
 npm run seed:cvs
 ```
+
+Le script `seed:cvs` dans `package.json` exécute `main.seeder.ts`.
 
 L'exécution suit cet ordre :
 
@@ -138,7 +150,7 @@ L'exécution suit cet ordre :
 
 L'application est initialisée avec `NestFactory.createApplicationContext(AppModule)`, sans démarrer le serveur HTTP.
 
-Une fois le traitement terminé, le contexte NestJS est fermé automatiquement.
+Les services nécessaires sont récupérés à l'aide de `app.get()`. Une fois le traitement terminé, le contexte NestJS est fermé automatiquement avec `app.close()`.
 
 ## 9. Vérification dans MySQL
 
@@ -166,4 +178,6 @@ Les CV peuvent également être consultés pour vérifier leurs associations ave
 
 Cette partie permet d'automatiser le remplissage de la base de données avec des données fictives tout en respectant les relations entre les entités.
 
-L'utilisation de seeders facilite les tests de l'application et permet de disposer rapidement d'un jeu de données cohérent pour le développement.
+La séparation des responsabilités entre les différents seeders facilite l'organisation du code, tandis que `main.seeder.ts` centralise leur exécution.
+
+L'utilisation de seeders facilite ainsi les tests de l'application et permet de disposer rapidement d'un jeu de données cohérent pour le développement.
