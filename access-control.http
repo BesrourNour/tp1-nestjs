@@ -2,8 +2,8 @@
 @baseUrl = http://localhost:3000
 
 @tokenUserA = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjExLCJ1c2VybmFtZSI6Im5vdXIiLCJyb2xlIjoidXNlciIsImlhdCI6MTc5NDQ3NTM3MCwiZXhwIjoxNzk0NDc4OTcwfQ.9b5ENjaIzMliKhcH5E5qgthOQ3D7gf5hq177BgSAv-Y
-@tokenUserB = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjMsInVzZXJuYW1lIjoiTm9idWtvSWJyYWhpbTMiLCJyb2xlIjoidXNlciIsImlhdCI6MTc5NDQ3NTM4MywiZXhwIjoxNzk0NDc4OTgzfQ.4x5on6Hl_uShqUN3fUpuxVNYdtPoRcHO7iaXGXwNhqo
-@tokenAdmin = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjEyLCJ1c2VybmFtZSI6ImFkbWluIiwicm9sZSI6ImFkbWluIiwiaWF0IjoxNzk0NDc1Mzk0LCJleHAiOjE3OTQ0Nzg5OTR9.Mv_p-BD9AtrMKRdk-Z_i8UGIW7My3DYTUhSVRlPJ8vs
+@tokenUserB = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjMsInVzZXJuYW1lIjoiTm9idWtvSWJyYWhpbTMiLCJyb2xlIjoidXNlciIsImlhdCI6MTc5NDQ3NjgxMiwiZXhwIjoxNzk0NDgwNDEyfQ.VCTnsFooJWJrA5c7DCSPsL5oXHKzxJEjNOxdO40c1RU
+@tokenAdmin = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjEyLCJ1c2VybmFtZSI6ImFkbWluIiwicm9sZSI6ImFkbWluIiwiaWF0IjoxNzk0NDc2ODI5LCJleHAiOjE3OTQ0ODA0Mjl9.ZM5-bYCY-G7jORnw9kUgpmp60JpNOgLe96WkBSOd7po
 
 ### Login USER A
 POST {{baseUrl}}/auth/login
@@ -55,5 +55,13 @@ Authorization: Bearer {{tokenUserB}}
 ### L'ADMIN peut consulter tous les CV
 GET {{baseUrl}}/cv
 Authorization: Bearer {{tokenAdmin}}
+
+#### L'ADMIN peut consulter tous les CV
+GET {{baseUrl}}/cv/all
+Authorization: Bearer {{tokenAdmin}}
+
+#### Un USER ne peut pas consulter les CV des autres utilisateurs
+GET {{baseUrl}}/cv/all
+Authorization: Bearer {{{{tokenUserB}}}}
 
 

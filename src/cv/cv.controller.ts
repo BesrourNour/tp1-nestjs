@@ -12,23 +12,18 @@ export class CvController {
 
   @Post()
   create(@Body() createCvDto: CreateCvDto, @Request() req: any) {
-    console.log('Route POST /cv atteinte');
     return this.cvService.create(createCvDto, req.user.id);
   }
 
   @Get()
-findAll(@Request() req: any) {
-  console.log('Route GET /cv atteinte');
-  return this.cvService.findAll(
-    req.user.id,
-    req.user.role,
-  );
-}
+  findAll(@Request() req: any) {
+    return this.cvService.findAll(req.user.id,req.user.role,);
+  }
 
-@UseGuards(AuthGuard('jwt'), AdminGuard)
-@Get('admin')
-adminOnly() {
-  return { message: 'Accès administrateur autorisé' };
+  @UseGuards(AdminGuard)
+  @Get('all')
+  findAllAdmin(@Request() req: any) {
+  return this.cvService.findAll(req.user.id, req.user.role);
 }
 
   @Get(':id')

@@ -70,8 +70,8 @@ export class CvService {
 async findAll(userId: number, role: UserRole): Promise<Cv[]> {
   const where =
     role === UserRole.ADMIN
-      ? {}
-      : { user: { id: userId } };
+      ? {} // admin : aucun filtre, donc tous les CVs
+      : { user: { id: userId } }; // user normal : seulement les siens
 
   return this.cvRepository.find({
     where,
