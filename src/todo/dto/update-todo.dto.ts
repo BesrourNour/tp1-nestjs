@@ -1,4 +1,3 @@
-// ============================================================
 import { IsEnum, IsOptional, IsString, MaxLength, MinLength } from 'class-validator';
 
 import { StatusEnum } from '../enums/status.enum';
@@ -22,3 +21,9 @@ export class UpdateTodoDto {
   @IsEnum(StatusEnum, { message: VALIDATION_MESSAGES.STATUS_INVALID })
   status?: StatusEnum;
 }
+
+
+// njmo naamlo haka =>  
+// import { PartialType } from '@nestjs/mapped-types';
+//import { CreateTodoDto } from './create-todo.dto';
+// export class UpdateTodoDto extends PartialType(CreateTodoDto) {}
