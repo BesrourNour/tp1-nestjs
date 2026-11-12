@@ -1,12 +1,8 @@
-
-import {
-  IsNotEmpty,
-  IsString,
-  MaxLength,
-  MinLength,
-} from 'class-validator';
-
+import { IsEnum, IsNotEmpty, IsString, MaxLength, MinLength,IsOptional } from 'class-validator';
 import { VALIDATION_MESSAGES } from '../../common/constants/validation-messages';
+import { StatusEnum } from '../enums/status.enum';
+
+
 
 export class CreateTodoDto { // définit les champs que le user doit envoyer pour créer un todo
   @IsString({
@@ -33,4 +29,11 @@ export class CreateTodoDto { // définit les champs que le user doit envoyer pou
     message: VALIDATION_MESSAGES.DESCRIPTION_MIN_LENGTH,
   })
   description: string;
+
+  @IsOptional()
+  @IsEnum(StatusEnum, {
+    message:  VALIDATION_MESSAGES.STATUS_INVALID,
+  })
+  status?: StatusEnum;
+
 }

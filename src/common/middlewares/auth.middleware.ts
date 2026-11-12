@@ -29,7 +29,7 @@ export class AuthMiddleware implements NestMiddleware {
       // Vérifier et décoder le JWT
       const decoded = verify(
         token,
-        process.env.JWT_SECRET || 'tp2-nestjs-secret-dev',
+        process.env.JWT_SECRET || 'tp2-nestjs-secret-dev', //  a faire ken f Dev Production LEEE nestaamlo ken .env 
       );
 
       // Vérifier la présence de userId
